@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Putchi agent control room</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#f7f7f8,#1d1f22);--ink:light-dark(#0c0d0e,#eceef0);--mute:light-dark(#5b6068,#9aa0a8);--line:light-dark(#cfd2d6,#2c2f33);--acc:#ff4f00;--on-acc:#fff;--ok:light-dark(#11804a,#3ccf86);--warn:light-dark(#9a6200,#f2b441)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-inline:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-weight:500;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px}
+button:focus-visible,.sw:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.mute{color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#login{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;padding:16px}
+#login[hidden]{display:none}
+#login form{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px;width:min(420px,100%)}
+#login h1{font-size:32px;margin-bottom:8px}
+#login label{display:block;font-size:14px;color:var(--mute);margin:18px 0 6px}
+#login input{width:100%;font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px}
+#login button{width:100%;margin-top:14px;background:var(--acc);border-color:var(--acc);color:#fff}
+#lmsg{min-height:22px;margin:12px 0 0;font-size:15px}
+#who{font-size:14px;display:flex;gap:10px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+#who button{min-height:36px}
+header{border-bottom:1px solid var(--line)}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:end}
+h1{font-size:clamp(32px,5vw,48px)}
+.read{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:24px}
+.read div{background:var(--card);padding:16px 18px}
+.read b{display:block;font-size:clamp(26px,4vw,40px);font-weight:500;line-height:1.1}
+.read b.acc{color:var(--acc)}
+.read span{font-size:14px;color:var(--mute)}
+.scale{position:relative;height:10px;border-radius:5px;background:var(--line);margin-top:22px;overflow:hidden}
+.scale i{position:absolute;inset:0 auto 0 0;background:var(--acc);border-radius:5px;width:0}
+.scalelab{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:6px}
+@media(max-width:640px){.read{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;align-items:start}
+@media(max-width:1300px){.grid{grid-template-columns:minmax(0,1fr)}aside{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}aside .box{margin:0}}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tbl{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.row{display:grid;grid-template-columns:36px minmax(150px,1fr) minmax(0,2.2fr) 130px 128px 56px;gap:14px;align-items:center;padding:14px 16px;border-top:1px solid var(--line);cursor:pointer}
+.row:hover{background:var(--bg)}
+.head{cursor:default;border-top:0;font-size:13px;color:var(--mute);padding-block:10px}
+.head:hover{background:none}
+.num{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:14px;background:var(--bg)}
+.row h3{font-size:17px;line-height:1.25;font-weight:600}
+.job{font-size:14px;color:var(--mute)}
+.about{font-size:15px;line-height:1.45}
+.who{font-size:14px}
+.cell{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.pr{font-size:13px;padding:2px 10px;border-radius:99px;font-weight:500}
+.p-must{background:var(--acc);color:var(--on-acc)}.p-good{background:var(--ink);color:var(--bg)}.p-opt{border:1px solid var(--line);color:var(--mute)}.p-off{border:1px dashed var(--line);color:var(--mute)}
+.tag{display:none;font-size:13px;color:var(--mute)}
+@media(max-width:1100px){.row{grid-template-columns:32px minmax(0,1fr) auto;row-gap:8px}.head{display:none}.row .about{grid-column:2/4}.row .who,.row .st{grid-column:2/3}.row .swc{grid-row:1;grid-column:3}.tag{display:inline}}
+.meta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--mute);margin-top:4px}
+.pill{display:inline-block;font-size:13px;padding:2px 10px;border-radius:99px;border:1px solid currentColor}
+.s-live{color:var(--ok)}.s-paused{color:var(--mute)}.s-building{color:var(--warn)}.s-planned{color:var(--mute)}.s-error{color:#e8251a}
+.sw{position:relative;width:52px;height:30px;border-radius:15px;background:var(--line);border:0;padding:0;min-height:30px}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
+.sw[aria-checked=true]{background:var(--acc)}.sw[aria-checked=true]::after{left:25px}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:28px;text-align:center}
+aside .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:18px}
+aside h2{font-size:20px;margin-bottom:12px}
+.ap{border-top:1px solid var(--line);padding:12px 0}
+.ap:first-of-type{border-top:0;padding-top:0}
+.ap p{margin:4px 0 10px;font-size:15px}
+.ap .row{display:flex;gap:8px}
+.ap .yes{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+.feed{list-style:none;margin:0;padding:0;font-size:15px}
+.feed li{border-top:1px solid var(--line);padding:10px 0}
+.feed li:first-child{border-top:0;padding-top:0}
+dialog{width:min(640px,94vw);border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);padding:0}
+dialog::backdrop{background:rgb(0 0 0/.45)}
+.dh{display:flex;justify-content:space-between;gap:12px;align-items:start;padding:20px 20px 0}
+.db{padding:12px 20px 20px}
+.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.kv div{background:var(--bg);border-radius:10px;padding:10px 12px}
+.kv b{display:block;font-size:22px;font-weight:500}
+.kv span{font-size:13px;color:var(--mute)}
+</style>
+</head>
+<body>
+<div id="login" hidden><form id="lform">
+<h1>Putchi agents</h1>
+<p class="mute" style="margin:0">Team login. We email you a one-time login link, no password needed.</p>
+<label for="lemail">Work email</label>
+<input id="lemail" type="email" autocomplete="email" required placeholder="you@example.com">
+<button type="submit" id="lbtn">Email me a login link</button>
+<p id="lmsg" class="mute" role="status"></p>
+</form></div>
+<header class="band"><div class="wrap">
+<div class="top">
+<div><h1>Putchi agent control room</h1>
+<p class="mute" style="margin:8px 0 0">All 22 Putchi agents: who each one works for, what it does and what it still needs. Switch agents on or off and approve spends here.</p></div>
+<div id="who"><span class="mute" id="sync">Connecting…</span><span id="meName" class="mute"></span><button id="out" type="button" hidden>Sign out</button></div>
+</div>
+<div class="read">
+<div><b class="acc" id="kRev">₹0</b><span>Revenue from agents</span></div>
+<div><b id="kOrd">0</b><span>Orders from agents</span></div>
+<div><b id="kLive">0 / 0</b><span>Agents live</span></div>
+<div><b id="kApp">0</b><span>Waiting for your approval</span></div>
+</div>
+<div class="scale" aria-hidden="true"><i id="bar"></i></div>
+<div class="scalelab"><span>Rollout: planned → building → live</span><span id="barlab"></span></div>
+</div></header>
+<main class="band" style="padding-top:20px"><div class="wrap grid">
+<section>
+<div class="tabs" id="tabs" role="group" aria-label="Filter agents"></div>
+<div id="list"><div class="empty mute">Loading agents…</div></div>
+</section>
+<aside>
+<div class="box"><h2>Approvals</h2><div id="apps"><p class="mute" style="margin:0">Nothing waiting. Agents ask here before spending money or doing anything that can't be undone.</p></div></div>
+<div class="box"><h2>Latest activity</h2><ul class="feed" id="feed"><li class="mute">No runs yet. Each agent logs here after it runs.</li></ul></div>
+</aside>
+</div></main>
+<dialog id="dlg" aria-labelledby="dT">
+<div class="dh"><div><h2 id="dT" style="font-size:26px"></h2><div id="dS" class="meta"></div></div><button id="dX" aria-label="Close">Close</button></div>
+<div class="db">
+<p id="dD" style="margin:8px 0"></p>
+<div class="kv"><div><b id="dSent">0</b><span>Messages / actions</span></div><div><b id="dOrd">0</b><span>Orders</span></div><div><b id="dRev">₹0</b><span>Revenue</span></div></div>
+<h3 style="font-size:17px;margin:16px 0 8px">Run log</h3>
+<ul class="feed" id="dLog"></ul>
+</div>
+</dialog>
+<footer class="band mute" style="font-size:14px;border-top:1px solid var(--line)"><div class="wrap">
+Data lives in Putchi's Supabase project and refreshes every minute. Agents read their switch and your approvals there before they act, and log each run back. Figures show only what agents have logged.
+</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+{
+const PROJECT='jjumcjvwaigtfjrpygje';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inr=n=>'₹'+Math.round(Number(n)||0).toLocaleString('en-IN');
+const ago=t=>{if(!t)return'never';const d=new Date(t);if(isNaN(d))return'—';const m=Math.round((Date.now()-d)/60000);if(m<1)return'just now';if(m<60)return m+' min ago';const h=Math.round(m/60);if(h<48)return h+' h ago';return d.toLocaleDateString('en-IN',{day:'numeric',month:'short'})};
+const GROUPS=['Customer support','Brand & social','Warehouse','Website','Video','Design'];
+const PRI={'Must have':['p-must',0],'Good to have':['p-good',1],'Optional':['p-opt',2],'Off':['p-off',3]};
+const ST={live:'Live',paused:'Paused',building:'Building',planned:'Planned',error:'Needs attention'};
+let agents=[],apps=[],runs=[],filter='All',open=null,busy={};
+let sbc=null,me=null,timer=null;
+function status(a){if(a.status==='live'&&a.enabled===false)return'paused';return ST[a.status]?a.status:'planned'}
+function renderTabs(){$('tabs').innerHTML=['All',...GROUPS].map(g=>`<button aria-pressed="${g===filter}" data-g="${esc(g)}">${esc(g)}</button>`).join('')}
+function renderTop(){
+const rev=agents.reduce((s,a)=>s+(Number(a.revenue)||0),0),ord=agents.reduce((s,a)=>s+(Number(a.orders)||0),0);
+const live=agents.filter(a=>status(a)==='live').length,build=agents.filter(a=>a.status==='building').length;
+$('kRev').textContent=inr(rev);$('kOrd').textContent=ord.toLocaleString('en-IN');
+$('kLive').textContent=live+' / '+agents.length;$('kApp').textContent=apps.filter(x=>x.status==='pending').length;
+const pct=agents.length?Math.round((live+build*.5)/agents.length*100):0;
+$('bar').style.width=pct+'%';$('barlab').textContent=`${live} live · ${build} building · ${agents.length-live-build} to go`;
+}
+function card(a){
+const s=status(a),p=PRI[a.priority]||PRI['Optional'];
+return `<div class="row" data-id="${esc(a.id)}" tabindex="0" role="button" aria-label="Open ${esc(a.name)}">
+<div class="num">${esc(a.n)}</div>
+<div><h3>${esc(a.name)}</h3><div class="job">${esc(a.job||'')}</div></div>
+<div class="about">${esc(a.about||a.does||'')}${a.next_step&&a.status!=='live'?`<div class="job" style="margin-top:6px">Next: ${esc(a.next_step)}</div>`:''}</div>
+<div class="who"><span class="tag">Works for: </span>${esc(a.grp)}<div class="job">${esc(a.schedule||'')}</div></div>
+<div class="cell st"><span class="pr ${p[0]}">${esc(a.priority||'Optional')}</span><span class="pill s-${s}">${ST[s]}</span></div>
+<div class="swc">${a.status==='live'?`<button class="sw" role="switch" aria-checked="${a.enabled!==false}" aria-label="Turn ${esc(a.name)} on or off" data-sw="${esc(a.id)}"></button>`:''}</div>
+</div>`;
+}
+function renderList(){
+if(!agents.length){$('list').innerHTML='<div class="empty"><h2 style="font-size:22px;margin-bottom:8px">No agents loaded</h2><p class="mute" style="margin:0">Agents appear here once Supabase answers.</p></div>';return}
+const xs=agents.filter(a=>filter==='All'||a.grp===filter).sort((a,b)=>((PRI[a.priority]||PRI.Optional)[1]-(PRI[b.priority]||PRI.Optional)[1])||(a.n-b.n));
+$('list').innerHTML=`<div class="tbl"><div class="row head"><span>#</span><span>Agent</span><span>What it does</span><span>Works for</span><span>Priority · status</span><span>On</span></div>${xs.map(card).join('')}</div>`;
+}
+const nameOf=id=>(agents.find(a=>a.id===id)||{}).name||id;
+function renderApps(){
+const p=apps.filter(x=>x.status==='pending');
+$('apps').innerHTML=p.length?p.map(x=>`<div class="ap"><b>${esc(x.title)}</b><div class="meta">${esc(nameOf(x.agent_id))}${x.amount?' · '+inr(x.amount):''} · ${ago(x.created_at)}</div><p>${esc(x.detail)}</p>${me&&me.can_approve?`<div class="row"><button class="yes" data-ok="${esc(x.id)}">Approve</button><button data-no="${esc(x.id)}">Reject</button></div>`:'<p class="mute" style="margin:0">Waiting for an approver.</p>'}</div>`).join(''):'<p class="mute" style="margin:0">Nothing waiting. Agents ask here before spending money or doing anything that can\'t be undone.</p>';
+}
+function renderFeed(){
+$('feed').innerHTML=runs.length?runs.slice(0,12).map(x=>`<li><b>${esc(x.agent_name||x.agent_id)}</b> <span class="mute">· ${ago(x.at)}</span><br>${esc(x.note)}</li>`).join(''):'<li class="mute">No runs yet. Each agent logs here after it runs.</li>';
+}
+function renderDlg(){
+const a=agents.find(x=>x.id===open);if(!a)return;
+$('dT').textContent=a.name;const s=status(a);
+$('dS').innerHTML=`<span class="pill s-${s}">${ST[s]}</span><span>${esc(a.job||'')}</span><span>${esc(a.priority||'')}</span><span>Works for ${esc(a.grp)}</span><span>${esc(a.schedule||'')}</span><span>${esc(a.channel||'')}</span>`;
+$('dD').textContent=a.about||a.does||'';
+$('dSent').textContent=(Number(a.sent)||0).toLocaleString('en-IN');$('dOrd').textContent=Number(a.orders)||0;$('dRev').textContent=inr(a.revenue);
+const r=runs.filter(x=>x.agent_id===a.id).slice(0,20);
+$('dLog').innerHTML=r.length?r.map(x=>`<li><span class="mute">${ago(x.at)}</span><br>${esc(x.note)}</li>`).join(''):`<li class="mute">${a.status==='live'?'No runs logged yet.':'Not running yet. Next step: '+esc(a.next_step||'build it')}</li>`;
+}
+function all(){renderTabs();renderTop();renderList();renderApps();renderFeed();if(open)renderDlg()}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b){filter=b.dataset.g;renderTabs();renderList()}});
+$('list').addEventListener('click',e=>{const sw=e.target.closest('[data-sw]');if(sw){e.stopPropagation();toggle(sw.dataset.sw);return}const c=e.target.closest('.row:not(.head)');if(c){open=c.dataset.id;renderDlg();$('dlg').showModal()}});
+$('list').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('row')){e.preventDefault();open=e.target.dataset.id;renderDlg();$('dlg').showModal()}});
+$('dX').addEventListener('click',()=>{$('dlg').close();open=null});
+$('apps').addEventListener('click',e=>{const ok=e.target.closest('[data-ok]'),no=e.target.closest('[data-no]');if(ok)decide(ok.dataset.ok,'approved');if(no)decide(no.dataset.no,'rejected')});
+function apply(d){
+if(!d||!d.board){$('sync').textContent='No data';return}
+me=d.me;agents=d.board.agents||[];apps=d.board.approvals||[];runs=d.board.runs||[];
+$('meName').textContent=me.name||me.email;
+$('sync').textContent='Live · '+new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});all();
+}
+async function rpc(fn,args){
+const {data,error}=await sbc.rpc(fn,args||{});
+if(error){
+if(error.code==='42501'){$('sync').textContent=/approvers/.test(error.message)?'Only approvers can approve or reject.':'This email is not on the Putchi team list. Ask the owner to add you.'}
+else $('sync').textContent='Could not reach Supabase. Retrying in a minute.';
+return null;
+}
+return data;
+}
+async function load(){const d=await rpc('team_dashboard');if(d)apply(d)}
+async function toggle(id){
+if(busy[id])return;const a=agents.find(x=>x.id===id);if(!a)return;
+busy[id]=1;$('sync').textContent='Saving…';
+const d=await rpc('team_set_agent',{agent:id,on_off:a.enabled===false});if(d)apply(d);
+busy[id]=0;
+}
+async function decide(id,st){
+if(busy[id])return;busy[id]=1;$('sync').textContent='Saving…';
+const d=await rpc('team_decide',{approval:id,decision:st});if(d)apply(d);
+busy[id]=0;
+}
+function showLogin(on){$('login').hidden=!on;$('out').hidden=on}
+$('lform').addEventListener('submit',async e=>{
+e.preventDefault();const email=$('lemail').value.trim().toLowerCase();if(!email||!sbc)return;
+$('lbtn').disabled=true;$('lmsg').textContent='Sending…';
+const {error}=await sbc.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname,shouldCreateUser:true}});
+$('lbtn').disabled=false;
+$('lmsg').textContent=error?('Could not send: '+error.message):'Check '+email+' for the login link. It works once.';
+});
+$('out').addEventListener('click',async()=>{await sbc.auth.signOut();clearInterval(timer);showLogin(true)});
+all();
+if(!window.supabase){$('sync').textContent='Could not load the login library. Check your internet and reload.';}
+else{
+fetch('https://'+PROJECT+'.supabase.co/functions/v1/public-config').then(r=>r.json()).then(c=>{
+sbc=window.supabase.createClient(c.url,c.key,{auth:{persistSession:true,detectSessionInUrl:true}});
+sbc.auth.onAuthStateChange((ev,session)=>{
+if(session){showLogin(false);load();clearInterval(timer);timer=setInterval(load,60000)}
+else showLogin(true);
+});
+}).catch(()=>{$('sync').textContent='Could not reach Supabase. Check your internet and reload.'});
+}
+}
+</script>
+</body>
+</html>
