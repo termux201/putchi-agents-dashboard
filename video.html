@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Putchi Video Studio</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#f7f7f8,#1d1f22);--ink:light-dark(#0c0d0e,#eceef0);--mute:light-dark(#5b6068,#9aa0a8);--line:light-dark(#cfd2d6,#2c2f33);--acc:#ff4f00;--ok:light-dark(#11804a,#3ccf86)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,sans-serif}
+.band{padding:clamp(20px,3vw,36px) max(4vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+h1,h2,h3{font-weight:500;line-height:1.1;margin:0}
+h1{font-size:clamp(30px,5vw,44px)}
+a{color:inherit}
+.mute{color:var(--mute)}
+button,select,input,textarea{font:inherit;font-size:16px;color:var(--ink)}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 16px}
+button.go{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+button:disabled{opacity:.5;cursor:default}
+input[type=text],input[type=url],input[type=number],select,textarea{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:8px 12px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+header{border-bottom:1px solid var(--line)}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:end}
+.kinds{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:18px 0}
+.kind{text-align:left;padding:14px;min-height:96px;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.kind b{font-weight:600}
+.kind span{font-size:14px;color:var(--mute);line-height:1.35}
+.kind[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc)}
+.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.f{margin-bottom:14px}
+.f label{display:block;font-size:14px;color:var(--mute);margin-bottom:6px}
+.checks{display:flex;flex-wrap:wrap;gap:8px 18px}
+.checks label{display:flex;gap:8px;align-items:center;font-size:15px;color:var(--ink);margin:0;min-height:32px}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:18px;text-align:center;cursor:pointer}
+.drop.on{border-color:var(--acc)}
+.files{font-size:14px;margin-top:8px;color:var(--mute)}
+#msg{min-height:24px;margin:10px 0 0}
+.job{border-top:1px solid var(--line);padding:12px 0}
+.job:first-child{border-top:0;padding-top:0}
+.job .row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.pill{font-size:13px;padding:2px 10px;border-radius:99px;border:1px solid currentColor}
+.s-done{color:var(--ok)}.s-failed{color:#e8251a}.s-queued,.s-processing{color:var(--mute)}
+.dl{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.dl a{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:99px;border:1px solid var(--line);text-decoration:none;font-size:14px}
+video{width:100%;max-height:420px;border-radius:10px;background:#000;margin-top:8px}
+#login{position:fixed;inset:0;z-index:5;background:var(--bg);display:grid;place-items:center;padding:16px}
+#login[hidden]{display:none}
+#login form{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px;width:min(420px,100%)}
+#login button{width:100%;margin-top:14px}
+</style>
+</head>
+<body>
+<div id="login" hidden><form id="lform">
+<h1 style="font-size:30px">Putchi Video Studio</h1>
+<p class="mute">Team login. We email you a one-time login link.</p>
+<div class="f"><label for="lemail">Work email</label><input id="lemail" type="text" inputmode="email" autocomplete="email" required></div>
+<button class="go" type="submit" id="lbtn">Email me a login link</button>
+<p id="lmsg" class="mute" role="status"></p>
+</form></div>
+
+<header class="band"><div class="wrap top">
+<div><h1>Video Studio</h1><p class="mute" style="margin:6px 0 0">Upload clips or photos, pick what you need, and the video robot makes it. Videos are usually ready in 10 to 20 minutes.</p></div>
+<div class="mute" style="font-size:14px"><a href="./">← Agent control room</a> · <span id="me"></span></div>
+</div></header>
+
+<main class="band"><div class="wrap">
+<div class="kinds" id="kinds" role="group" aria-label="What to make"></div>
+<div class="grid">
+<form class="box" id="form">
+<h2 style="font-size:22px;margin-bottom:14px" id="ftitle"></h2>
+<div id="fields"></div>
+<button class="go" type="submit" id="send">Make my video</button>
+<p id="msg" class="mute" role="status"></p>
+</form>
+<section class="box"><h2 style="font-size:22px;margin-bottom:12px">Your videos</h2><div id="jobs"><p class="mute">Loading…</p></div></section>
+</div>
+</div></main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+{
+const PROJECT='jjumcjvwaigtfjrpygje';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SIZES=[['9x16','Reels 9:16'],['1x1','Square 1:1'],['4x5','Feed 4:5'],['16x9','YouTube 16:9']];
+const KINDS={
+ reel:{name:'Reel edit',desc:'Cuts pauses, joins clips, animated captions, hook text, logo, end card.',files:'video/*,audio/*',fileHint:'Video clips in order (add one music file if you want music)',fields:[
+  ['hook','text','Hook text for the first 3 seconds','e.g. 3 feeding dresses moms love'],
+  ['lang','select','Caption language',[['auto','Detect automatically'],['ta','Tamil'],['en','English']]],
+  ['flags','checks','',[['captions','Animated captions',true],['cut_silence','Cut pauses',true],['end_card','Putchi end card',true]]],
+  ['end_line1','text','End card line','Shop now at theputchi.com'],
+  ['sizes','sizes','Sizes',['9x16']]]},
+ title:{name:'Text animation',desc:'Animated title, intro or outro card in Putchi style.',fields:[
+  ['style','select','Type',[['intro','Intro'],['title','Title card'],['outro','Outro']]],
+  ['text','text','Main text','Made for the body you\'re in'],
+  ['subtext','text','Small text (optional)','New bamboo feeding wear'],
+  ['duration','number','Seconds','4'],
+  ['size','size','Size','9x16']]},
+ product:{name:'Product video',desc:'Turns 1 to 8 product photos into a moving video with name and price.',files:'image/*',fileHint:'Product photos (1 to 8)',fields:[
+  ['title','text','Product name','Veda Maternity and Feeding Dress'],
+  ['price','text','Price (₹)','2,099'],
+  ['mrp','text','MRP before discount (optional)','2,299'],
+  ['cta','text','Call to action','Shop now at theputchi.com'],
+  ['size','size','Size','9x16']]},
+ website:{name:'Website to video',desc:'Smooth scrolling video of any product or collection page.',fields:[
+  ['url','url','Page address','https://theputchi.com/collections/maternity-dress'],
+  ['duration','number','Seconds','12'],
+  ['size','size','Size','9x16']]},
+ resize:{name:'Resize & export',desc:'Any finished video to 9:16, 1:1, 4:5 and 16:9 with no cropping.',files:'video/*',fileHint:'Finished videos',fields:[
+  ['sizes','sizes','Sizes',['9x16','1x1','4x5']]]}
+};
+let kind='reel',sbc=null,picked=[],timer=null;
+
+function renderKinds(){$('kinds').innerHTML=Object.entries(KINDS).map(([k,v])=>`<button type="button" class="kind" aria-pressed="${k===kind}" data-k="${k}"><b>${esc(v.name)}</b><span>${esc(v.desc)}</span></button>`).join('')}
+function field([id,type,label,extra]){
+ if(type==='select')return `<div class="f"><label for="o_${id}">${esc(label)}</label><select id="o_${id}">${extra.map(([v,t])=>`<option value="${v}">${esc(t)}</option>`).join('')}</select></div>`;
+ if(type==='checks')return `<div class="f checks">${extra.map(([k,t,on])=>`<label><input type="checkbox" id="o_${k}" ${on?'checked':''}> ${esc(t)}</label>`).join('')}</div>`;
+ if(type==='sizes')return `<div class="f"><label>${esc(label)}</label><div class="checks">${SIZES.map(([k,t])=>`<label><input type="checkbox" name="sizes" value="${k}" ${extra.includes(k)?'checked':''}> ${t}</label>`).join('')}</div></div>`;
+ if(type==='size')return `<div class="f"><label for="o_size">${esc(label)}</label><select id="o_size">${SIZES.map(([k,t])=>`<option value="${k}" ${k===extra?'selected':''}>${t}</option>`).join('')}</select></div>`;
+ return `<div class="f"><label for="o_${id}">${esc(label)}</label><input id="o_${id}" type="${type==='number'?'number':type==='url'?'url':'text'}" placeholder="${esc(extra)}" ${type==='number'?`value="${esc(extra)}" min="2" max="30"`:''}></div>`;
+}
+function renderForm(){
+ const k=KINDS[kind];$('ftitle').textContent=k.name;picked=[];
+ $('fields').innerHTML=(k.files?`<div class="f"><label>${esc(k.fileHint)} · up to 50 MB each</label><div class="drop" id="drop" tabindex="0" role="button">Tap to choose files, or drop them here<input type="file" id="file" accept="${k.files}" multiple hidden></div><div class="files" id="flist"></div></div>`:'')+k.fields.map(field).join('');
+ if(k.files){
+  const d=$('drop'),f=$('file');
+  d.addEventListener('click',()=>f.click());d.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f.click()}});
+  d.addEventListener('dragover',e=>{e.preventDefault();d.classList.add('on')});d.addEventListener('dragleave',()=>d.classList.remove('on'));
+  d.addEventListener('drop',e=>{e.preventDefault();d.classList.remove('on');addFiles(e.dataTransfer.files)});
+  f.addEventListener('change',()=>addFiles(f.files));
+ }
+}
+function addFiles(list){
+ for(const f of list){if(f.size>50*1024*1024){$('msg').textContent=f.name+' is over 50 MB. Trim or compress it first.';continue}picked.push(f)}
+ $('flist').textContent=picked.length?picked.map(f=>f.name).join(', '):'';
+}
+function options(){
+ const o={},k=KINDS[kind];
+ for(const [id,type,,extra] of k.fields){
+  if(type==='checks'){for(const [c] of extra)o[c]=$('o_'+c).checked}
+  else if(type==='sizes'){o.sizes=[...document.querySelectorAll('input[name=sizes]:checked')].map(x=>x.value)}
+  else if(type==='size'){o.size=$('o_size').value}
+  else{const v=$('o_'+id).value.trim();if(v)o[id]=type==='number'?Number(v):v}
+ }
+ return o;
+}
+$('kinds').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){kind=b.dataset.k;renderKinds();renderForm();$('msg').textContent=''}});
+$('form').addEventListener('submit',async e=>{
+ e.preventDefault();if(!sbc)return;const k=KINDS[kind],o=options();
+ if(k.files&&!picked.length){$('msg').textContent='Add at least one file.';return}
+ if(kind==='website'&&!/^https:\/\//.test(o.url||'')){$('msg').textContent='Give a full page address starting with https://';return}
+ if(o.sizes&&!o.sizes.length){$('msg').textContent='Pick at least one size.';return}
+ $('send').disabled=true;const paths=[],folder=crypto.randomUUID();
+ try{
+  for(let i=0;i<picked.length;i++){
+   const f=picked[i];$('msg').textContent=`Uploading ${i+1} of ${picked.length}: ${f.name}…`;
+   const p=`${folder}/${String(i+1).padStart(2,'0')}_${f.name.replace(/[^\w.\-]/g,'_')}`;
+   const {error}=await sbc.storage.from('video-in').upload(p,f,{contentType:f.type||undefined});
+   if(error)throw error;paths.push(p);
+  }
+  const {error}=await sbc.rpc('team_video_create',{kind,options:o,inputs:paths});
+  if(error)throw error;
+  $('msg').textContent='Sent to the video robot. It will appear on the right when ready.';picked=[];renderForm();loadJobs();
+ }catch(err){$('msg').textContent='Could not send: '+(err.message||err)}
+ $('send').disabled=false;
+});
+const NAMES={reel:'Reel edit',title:'Text animation',product:'Product video',website:'Website to video',resize:'Resize & export'};
+const ago=t=>{const m=Math.round((Date.now()-new Date(t))/6e4);return m<1?'just now':m<60?m+' min ago':Math.round(m/60)+' h ago'};
+async function loadJobs(){
+ const {data,error}=await sbc.rpc('team_video_list');
+ if(error){$('jobs').innerHTML=`<p class="mute">${error.code==='42501'?'This email is not on the Putchi team list. Ask the owner to add you.':'Could not load videos.'}</p>`;return}
+ if(!data.length){$('jobs').innerHTML='<p class="mute">No videos yet. Make your first one on the left.</p>';return}
+ const html=[];
+ for(const j of data){
+  let dl='';
+  if(j.status==='done'&&j.outputs?.length){
+   const links=await Promise.all(j.outputs.map(async o=>{const {data:s}=await sbc.storage.from('video-out').createSignedUrl(o.path,3600,{download:o.name});const {data:v}=await sbc.storage.from('video-out').createSignedUrl(o.path,3600);return {o,dl:s?.signedUrl,view:v?.signedUrl}}));
+   dl=(links[0]?.view?`<video src="${esc(links[0].view)}" controls playsinline preload="metadata"></video>`:'')+`<div class="dl">${links.filter(l=>l.dl&&/^https:/.test(l.dl)).map(l=>`<a href="${esc(l.dl)}">Download ${esc(l.o.name.replace(/\.mp4$/,'').split('_').pop())}</a>`).join('')}</div>`;
+  }
+  const st={queued:'Waiting',processing:'Making it…',done:'Ready',failed:'Failed'}[j.status];
+  html.push(`<div class="job"><div class="row"><b>${esc(NAMES[j.kind]||j.kind)}${j.options?.title||j.options?.text||j.options?.hook?' · '+esc(j.options.title||j.options.text||j.options.hook):''}</b><span class="pill s-${esc(j.status)}">${st}</span></div><div class="mute" style="font-size:14px">${esc(j.created_by)} · ${ago(j.created_at)}</div>${j.status==='failed'?`<p style="margin:6px 0 0">${esc(j.error)}</p>`:''}${dl}</div>`);
+ }
+ $('jobs').innerHTML=html.join('');
+}
+function showLogin(on){$('login').hidden=!on}
+$('lform').addEventListener('submit',async e=>{
+ e.preventDefault();const email=$('lemail').value.trim().toLowerCase();if(!email||!sbc)return;
+ $('lbtn').disabled=true;$('lmsg').textContent='Sending…';
+ const {error}=await sbc.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname}});
+ $('lbtn').disabled=false;$('lmsg').textContent=error?'Could not send: '+error.message:'Check '+email+' for the login link.';
+});
+renderKinds();renderForm();
+if(!window.supabase){$('jobs').textContent='Could not load. Check your internet and reload.'}
+else fetch('https://'+PROJECT+'.supabase.co/functions/v1/public-config').then(r=>r.json()).then(c=>{
+ sbc=window.supabase.createClient(c.url,c.key,{auth:{persistSession:true,detectSessionInUrl:true}});
+ sbc.auth.onAuthStateChange((ev,s)=>{if(s){showLogin(false);$('me').textContent=s.user.email;loadJobs();clearInterval(timer);timer=setInterval(loadJobs,30000)}else showLogin(true)});
+});
+}
+</script>
+</body>
+</html>
